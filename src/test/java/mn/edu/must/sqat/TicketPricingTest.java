@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * ЭХЛЭЛИЙН тестүүд — ангиудын ДУНДААС авсан "аюулгүй" утгууд.
@@ -66,5 +69,72 @@ class TicketPricingTest {
     @DisplayName("finalPrice: 10 хүний бүлэг, энгийн өдөр 8500")
     void groupDiscountWeekday() {
         assertEquals(8500, tp.finalPrice(30, false, 10));
+    }
+
+    @ParameterizedTest(name = "age={0} -> {1}")
+    @CsvSource({
+        "0, 0",
+        "5, 0",
+        "6, 5000",
+        "17, 5000",
+        "18, 10000",
+        "64, 10000",
+        "65, 4000",
+        "120, 4000"
+    })
+    @DisplayName("basePrice: бүх насны зааг")
+    void basePriceAtBoundaries(int age, int expected) {
+        assertEquals(expected, tp.basePrice(age));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 121})
+    @DisplayName("basePrice: 0-120 мужаас гадуурх насыг татгалзана")
+    void basePriceRejectsOutOfRangeAges(int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age));
+    }
+
+    @Test
+    @DisplayName("finalPrice: сөрөг groupSize exception")
+    void negativeGroupSizeThrows() {
+        assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(30, false, -1));
+    }
+
+    @Test
+    @DisplayName("finalPrice: ажлын өдөр жижиг бүлэг суурь үнээр")
+    void weekdaySmallGroupUsesBasePrice() {
+        assertEquals(10000, tp.finalPrice(30, false, 1));
+    }
+
+    @Test
+    @DisplayName("finalPrice: амралтын өдөр яг 20 хувь нэмнэ")
+    void weekendAddsExactTwentyPercent() {
+        assertEquals(12000, tp.finalPrice(30, true, 1));
+    }
+
+    @ParameterizedTest(name = "groupSize={0} -> {1}")
+    @CsvSource({"9, 10000", "10, 8500"})
+    @DisplayName("finalPrice: бүлгийн хөнгөлөлтийн 9/10 зааг")
+    void groupDiscountAtBoundary(int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(30, false, groupSize));
+    }
+
+    @Test
+    @DisplayName("finalPrice: нэмэгдлийн дараа бүлгийн хөнгөлөлт тооцно")
+    void groupDiscountFollowsWeekendSurcharge() {
+        assertEquals(10200, tp.finalPrice(30, true, 10));
+    }
+
+    @Test
+    @DisplayName("finalPrice: үнэгүй тасалбарт нэмэгдэл ба хөнгөлөлт нөлөөгүй")
+    void freeTicketStaysFreeWithAllAdjustments() {
+        assertEquals(0, tp.finalPrice(5, true, 10));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 121})
+    @DisplayName("finalPrice: хүчингүй насыг basePrice-аас дамжуулж татгалзана")
+    void finalPriceRejectsOutOfRangeAges(int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(age, false, 1));
     }
 }
