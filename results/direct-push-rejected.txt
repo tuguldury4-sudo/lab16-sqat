@@ -1,0 +1,18 @@
+git : remote: error: GH013: Repository rule violations found for refs/heads/main.        
+At line:2 char:310
++ ... direct push to main'; $pushOutput = git -C $project push 2>&1 | Out-S ...
++                                         ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (remote: error: ...s/main.        :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+remote: Review all repository rules at https://github.com/tuguldury4-sudo/lab16-sqat/rules?ref=refs%2Fheads%2Fmain     
+   
+remote: 
+remote: - Changes must be made through a pull request.        
+remote: 
+remote: - Required status check "build" is expected.        
+remote: 
+To https://github.com/tuguldury4-sudo/lab16-sqat.git
+ ! [remote rejected] main -> main (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/tuguldury4-sudo/lab16-sqat.git'
+
