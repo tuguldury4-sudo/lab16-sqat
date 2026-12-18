@@ -74,12 +74,19 @@ class TicketPricingTest {
     @ParameterizedTest(name = "age={0} -> {1}")
     @CsvSource({
         "0, 0",
+        "4, 0",
         "5, 0",
         "6, 5000",
+        "7, 5000",
+        "16, 5000",
         "17, 5000",
         "18, 10000",
+        "19, 10000",
+        "63, 10000",
         "64, 10000",
         "65, 4000",
+        "66, 4000",
+        "119, 4000",
         "120, 4000"
     })
     @DisplayName("basePrice: бүх насны зааг")
@@ -113,7 +120,7 @@ class TicketPricingTest {
     }
 
     @ParameterizedTest(name = "groupSize={0} -> {1}")
-    @CsvSource({"9, 10000", "10, 8500"})
+    @CsvSource({"8, 10000", "9, 10000", "10, 8500", "11, 8500"})
     @DisplayName("finalPrice: бүлгийн хөнгөлөлтийн 9/10 зааг")
     void groupDiscountAtBoundary(int groupSize, int expected) {
         assertEquals(expected, tp.finalPrice(30, false, groupSize));
